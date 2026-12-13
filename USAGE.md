@@ -15,6 +15,18 @@ Download the archive for your operating system from the [Go-Modder v1.0.1 releas
 
 Then open `http://127.0.0.1:8080` in your browser. The app runs locally. To use its AI assistant, configure `GO_MODDER_AI_API_KEY` before starting it.
 
+## Android companion APK
+
+The Android app is a mobile client for Go-Modder running on your computer; it does not run the Go server on the phone.
+
+1. On your computer, start Go-Modder so other devices on your trusted Wi-Fi can reach it: `go-modder serve --addr 0.0.0.0:8080`.
+2. Find your computer's local network IP address and allow port `8080` through its firewall on your private network.
+3. Install and open the APK. Enter `http://<computer-local-IP>:8080`; connect the phone and computer to the same Wi-Fi.
+
+For example, use `http://192.168.1.10:8080`. Do not expose this development server to the public internet.
+
+To get the APK, open the [Build Android APK workflow](https://github.com/ragzu67/Go-Modder/actions/workflows/android-apk.yml), run **Build Android APK**, then download the `go-modder-android-debug` artifact from the completed run and extract `app-debug.apk`. The debug APK is intended for testing, not Play Store distribution.
+
 ## Create a mod project
 
 ```bash

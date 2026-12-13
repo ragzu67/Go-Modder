@@ -48,6 +48,13 @@ func TestUICreateAndBuild(t *testing.T) {
 	if createResponse.Code != http.StatusCreated {
 		t.Fatalf("create failed: %d %s", createResponse.Code, createResponse.Body.String())
 	}
+	var createdProject map[string]string
+	if err := json.Unmarshal(createResponse.Body.Bytes(), &createdProject); err != nil {
+		t.Fatal(err)
+	}
+	if createdProject["name"] != "UI Mod" || createdProject["game"] != "Example" {
+		t.Fatalf("project details were not preserved: %+v", createdProject)
+	}
 
 	buildRequest := httptest.NewRequest(http.MethodPost, "/api/build", strings.NewReader(`{"directory":"mods/ui-mod"}`))
 	buildResponse := httptest.NewRecorder()

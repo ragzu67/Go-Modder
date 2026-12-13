@@ -656,7 +656,12 @@ form.addEventListener("submit", async (event) => {
     updateAnimationControls();
     renderParts();
     status.textContent = "Workspace created.";
-    details.textContent = JSON.stringify(result, null, 2);
+    details.textContent = JSON.stringify({
+      name: result.name,
+      game: result.game,
+      workspace: result.workspace,
+      directory: result.directory
+    }, null, 2);
   } catch (error) {
     status.textContent = "Could not connect to Go-Modder: " + error.message;
   }

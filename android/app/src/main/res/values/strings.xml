@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Go-Modder</string>
+    <string name="connect">Connect</string>
+    <string name="edit_server">Change server</string>
+    <string name="server_address_hint">http://192.168.1.10:8080</string>
+    <string name="server_instructions">Start Go-Modder on your computer with:\n\ngo-modder serve --addr 0.0.0.0:8080\n\nConnect your phone to the same Wi-Fi and enter your computer's local IP address.</string>
+</resources>

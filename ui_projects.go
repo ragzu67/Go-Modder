@@ -61,6 +61,7 @@ func createProjectHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSONResponse(w, http.StatusCreated, map[string]string{
 		"name":      request.Name,
+		"game":      request.Game,
 		"id":        id,
 		"directory": projectDir,
 		"workspace": request.Workspace,
