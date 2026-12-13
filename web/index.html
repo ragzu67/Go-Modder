@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <title>Go-Modder Studio - v1.0.1 Early Access</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main>
+  <h1>Go-Modder Studio <span class="version-badge">v1.0.1 - Early Access</span></h1>
+  <p class="subtitle">Early Access - a work in progress. Create and package a mod project locally.</p>
+  <div class="grid">
+    <section class="panel">
+      <form id="create-form">
+        <label for="name">Mod name</label>
+        <input id="name" name="name" required placeholder="My Mod">
+        <label for="game">Game</label>
+        <select id="game" name="game" required>
+          <option value="">Choose a game</option>
+          <option value="Spaceflight Simulator">Spaceflight Simulator</option>
+          <option value="Kerbal Space Program">Kerbal Space Program</option>
+          <option value="Minecraft">Minecraft</option>
+          <option value="custom">Other game...</option>
+        </select>
+        <input id="custom-game" name="customGame" placeholder="Enter your game name" hidden>
+        <label for="author">Author</label>
+        <input id="author" name="author" placeholder="Your Name">
+        <label for="version">Version</label>
+        <input id="version" name="version" value="1.0.0">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" placeholder="What does this mod change?"></textarea>
+        <label>Workspace</label>
+        <div class="workspace">
+          <label><input type="radio" name="workspace" value="2d" checked><span>2D</span></label>
+          <label><input type="radio" name="workspace" value="3d"><span>3D</span></label>
+        </div>
+        <div class="actions">
+          <button type="submit" id="create">Create workspace</button>
+          <button type="button" id="build" class="secondary" disabled>Build ZIP</button>
+        </div>
+      </form>
+      <p id="status" role="status"></p>
+    </section>
+    <aside class="panel">
+      <label>Project details</label>
+      <pre id="details">No project created yet.</pre>
+    </aside>
+  </div>
+  <section class="panel assistant-panel">
+    <h2>AI Mod Assistant</h2>
+    <p id="assistant-config" class="file-help">Checking AI configuration...</p>
+    <p class="file-help">Only the messages you send here are shared with the configured AI provider. Project files are not sent. The assistant can explain and suggest code, but does not edit your project.</p>
+    <div id="assistant-messages" aria-live="polite"></div>
+    <form id="assistant-form">
+      <label for="assistant-question">Ask about your mod</label>
+      <textarea id="assistant-question" maxlength="4000" placeholder="Ask how to build a Spaceflight Simulator mod or animate a 2D model..." required></textarea>
+      <div class="actions"><button type="submit" id="assistant-send">Send</button></div>
+    </form>
+  </section>
+  <section id="modeler" class="panel editor-panel" hidden>
+    <h2>2D Modeler</h2>
+    <p class="editor-hint">Choose a part, tap or click the grid to place it, then drag pieces to snap them together. Save the model into your mod.</p>
+    <div class="tool-row" id="part-tools">
+      <button type="button" data-part="square" aria-pressed="true">Square</button>
+      <button type="button" data-part="circle" aria-pressed="false">Circle</button>
+      <button type="button" data-part="triangle" aria-pressed="false">Triangle</button>
+      <button type="button" data-part="connector" aria-pressed="false">Connector</button>
+      <button type="button" data-part="flame" aria-pressed="false">Flame</button>
+      <button type="button" class="secondary" id="load-example">Load example crate</button>
+      <button type="button" class="secondary" id="clear-model">Clear</button>
+    </div>
+    <div class="tool-row">
+      <button type="button" class="secondary" id="undo-model" disabled>Undo</button>
+      <button type="button" class="secondary" id="redo-model" disabled>Redo</button>
+      <label class="sound-toggle"><input id="sound-effects" type="checkbox" checked> Sound effects</label>
+    </div>
+    <svg id="model-canvas" class="editor-canvas" viewBox="0 0 600 400" aria-label="Snap grid for assembling a 2D model">
+      <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#303544" stroke-width="1"/></pattern></defs>
+      <rect width="600" height="400" fill="url(#grid)"/>
+      <g id="model-parts"></g>
+    </svg>
+    <div class="property-grid">
+      <div>
+        <label for="part-scale">Size multiplier</label>
+        <input id="part-scale" type="number" min="0.25" max="4" step="0.25" value="1" disabled>
+      </div>
+      <div>
+        <label for="part-rotation">Rotation (degrees)</label>
+        <input id="part-rotation" type="number" min="-360" max="360" step="15" value="0" disabled>
+      </div>
+      <div>
+        <label for="part-hardness">Hardness: <output id="hardness-value">50</output></label>
+        <input id="part-hardness" type="range" min="1" max="100" value="50" disabled>
+      </div>
+      <label><input id="part-anchored" type="checkbox" disabled> Anchor in playtest</label>
+    </div>
+    <div class="model-controls">
+      <div>
+        <label for="part-color">Selected part color</label>
+        <input id="part-color" type="color" value="#77e6b2">
+      </div>
+      <label><input id="part-shadow" type="checkbox"> Add drop shadow</label>
+      <div>
+        <label for="texture-file">Apply image texture to selected part</label>
+        <input id="texture-file" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+      </div>
+      <button type="button" class="secondary" id="remove-part">Remove selected part</button>
+    </div>
+    <div class="model-controls">
+      <label><input id="animate-rotation" type="checkbox"> Preview rotating model</label>
+      <label><input id="animate-flames" type="checkbox"> Preview flame effect</label>
+    </div>
+    <div class="property-grid">
+      <button type="button" id="play-playtest">Playtest model</button>
+      <button type="button" class="secondary" id="stop-playtest" disabled>Stop playtest</button>
+    </div>
+    <div class="editor-panel">
+      <h3>Lua / Python animation code</h3>
+      <p class="editor-hint">Restricted sandbox: use one supported command per line. Scripts cannot access files, the network, or your computer.</p>
+      <label for="script-language">Language</label>
+      <select id="script-language"><option value="lua">Lua</option><option value="python">Python</option></select>
+      <label for="script-code">Script</label>
+      <textarea id="script-code" class="script-editor" spellcheck="false">rotate_all(90)
+flame(8, 8)
+color_part(0, "#ff762e")
+shadow_part(0, true)</textarea>
+      <p class="editor-hint">Commands: <code>rotate_all(degrees)</code>, <code>flame(x, y)</code>, <code>color_part(index, "#hex")</code>, <code>shadow_part(index, true)</code>.</p>
+      <div class="actions"><button type="button" id="run-script">Run script</button></div>
+    </div>
+    <div class="actions"><button type="button" id="save-model">Save 2D model</button></div>
+    <section id="playtest-panel" class="playtest-panel" hidden>
+      <h3>Playtest</h3>
+      <p class="editor-hint">Unanchored parts fall with gravity, land on the floor or other parts, and bounce according to their hardness.</p>
+      <svg class="playtest-canvas" viewBox="0 0 600 400" aria-label="2D model playtest">
+        <rect width="600" height="400" fill="#151b27"/>
+        <path d="M0 380H600" stroke="#77e6b2" stroke-width="4"/>
+        <g id="playtest-parts"></g>
+      </svg>
+    </section>
+  </section>
+  <section id="blender-import" class="panel editor-panel" hidden>
+    <h2>Blender models</h2>
+    <p class="file-help">In Blender, export your model as Wavefront (.obj) or glTF Binary (.glb), then import it here. The model is added to your project and included in its ZIP package.</p>
+    <form id="blender-form">
+      <label for="model-file">Choose an OBJ or GLB file (up to 25 MB)</label>
+      <input id="model-file" type="file" accept=".obj,.glb,model/obj,model/gltf-binary" required>
+      <div class="actions"><button type="submit">Import Blender model</button></div>
+    </form>
+  </section>
+</main>
+<script src="/app.js" defer></script>
+</body>
+</html>
